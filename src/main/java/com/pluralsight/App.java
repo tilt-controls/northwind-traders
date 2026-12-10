@@ -24,7 +24,7 @@ public class App {
         int categoryID = scanner.nextInt();
 
 
-        String sql = "SELECT CategoryID, ProductName, UnitPrice, UnitsInStock FROM Products WHERE CategoryID = ?";
+        String sql = "SELECT CategoryID, ProductID, ProductName, UnitPrice, UnitsInStock FROM Products WHERE CategoryID = ?";
 
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -34,7 +34,7 @@ public class App {
             try (ResultSet resultSet = statement.executeQuery()) {
                 int count = 0;
                 while (resultSet.next()) {
-                    System.out.println(resultSet.getInt("CategoryID") + " " + resultSet.getString("ProductName") + " " + resultSet.getBigDecimal("UnitPrice") + " " + resultSet.getInt("UnitsInStock"));
+                    displayProducts(resultSet);
                     count++;
                 }
                 System.out.println(count + " product(s) found!");
@@ -42,6 +42,25 @@ public class App {
         } catch (SQLException e) {
             e.printStackTrace();
         }
+    }
+    public static void displayProducts(ResultSet resultSet) throws SQLException {
+        System.out.println("+-----------+------------------------------+------------+---------------+");
+
+        System.out.printf("| %-9s | %-28s | %-10s | %-13s |%n",
+                "ProductID", "Product Name", "Unit Price", "Units In Stock");
+
+        System.out.println("+-----------+------------------------------+------------+---------------+");
+
+        while (resultSet.next()) {
+            System.out.printf("| %-9d | %-28s | $%9.2f | %-13d |%n",
+                    resultSet.getInt("ProductID"),
+                    resultSet.getString("ProductName"),
+                    resultSet.getBigDecimal("UnitPrice"),
+                    resultSet.getInt("UnitsInStock"));
+        }
+
+        System.out.println("+-----------+------------------------------+------------+---------------+");
+
     }
     public static void displayCategories(DataSource dataSource) {
         String sql = "SELECT CategoryID, CategoryName FROM Categories";
